@@ -46,7 +46,6 @@ Everything below shows how I found each of these, with the evidence.
 
 ## Key evidence (screenshots)
 
-> Add your own screenshots to the `screenshots/` folder using the file names below. See `screenshots/README.md`.
 
 **1. One outside address stands out in failed logins**
 ![Failed logins by address](screenshots/01_failed_logins_by_ip.png)

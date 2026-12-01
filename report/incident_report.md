@@ -127,8 +127,7 @@ This involves a different person, computer and time from the outside attack, wit
 | No alerts for after-hours bulk file access | Add a detection rule |
 
 ## 8. Evidence
-
-Every finding above comes from a Splunk search listed in `queries/investigation_searches.md`, and was cross-checked in at least one other log source.
+Every finding above comes from a Splunk search listed in `queries/investigation_searches.md`, and the key findings were cross-checked in at least one other log source.
 
 | Finding | Primary source | Confirmed by |
 |---|---|---|

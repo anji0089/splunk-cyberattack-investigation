@@ -1,0 +1,150 @@
+<dashboard version="1.1" theme="dark">
+  <label>Finance Breach Investigation - 15 March 2024</label>
+  <description>One attacker, three entry points, about 227 MB of data stolen. Built from simulated logs by Anji Gajula.</description>
+  <row>
+    <panel>
+      <title>Password guesses by the attacker</title>
+      <single>
+        <search>
+          <query>index=main "203.0.113.50" ((source="windows_security_logs.csv" event_id=4625) OR (source="vpn_logs.csv" event="VPN_AUTH_FAIL") OR (source="auth.log" "Failed password")) | stats count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">failed logins from one outside address</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Data sent to the attacker</title>
+      <single>
+        <search>
+          <query>index=main source="firewall_logs.csv" src_ip="10.10.2.101" dst_ip="203.0.113.50" dst_port=443 | stats sum(bytes_sent) AS b | eval MB=round(b/1024/1024,0) | fields MB</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">megabytes (MB) left the company</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Attacker connections the firewall allowed</title>
+      <single>
+        <search>
+          <query>index=main source="firewall_logs.csv" dst_ip="203.0.113.50" action="ALLOW" | stats count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">connections, none were blocked</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Phishing emails delivered</title>
+      <single>
+        <search>
+          <query>index=main source="email_logs.csv" spam_score&gt;5 action="Delivered" | stats count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">high-spam-score emails reached inboxes</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Three doors the attacker tried (failed guesses)</title>
+      <chart>
+        <search>
+          <query>index=main "203.0.113.50" ((source="windows_security_logs.csv" event_id=4625) OR (source="vpn_logs.csv" event="VPN_AUTH_FAIL") OR (source="auth.log" "Failed password")) | eval Door=case(source="windows_security_logs.csv","Finance PC (SMB)", source="vpn_logs.csv","VPN", source="auth.log","Linux server (SSH)") | stats count AS "Failed guesses" by Door | sort - "Failed guesses"</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Failed Windows logins by address (top 10)</title>
+      <chart>
+        <search>
+          <query>index=main source="windows_security_logs.csv" event_id=4625 | stats count by source_ip | sort - count | head 10</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Malware heartbeat: connections to the attacker every 2 minutes</title>
+      <chart>
+        <search>
+          <query>index=main source="sysmon_events.csv" event_name=NetworkConnection dest_ip="203.0.113.50" earliest="03/15/2024:03:00:00" latest="03/15/2024:05:00:00" | timechart span=2m count</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Data leaving the company (MB every 3 minutes)</title>
+      <chart>
+        <search>
+          <query>index=main source="firewall_logs.csv" src_ip="10.10.2.101" dst_ip="203.0.113.50" dst_port=443 earliest="03/15/2024:03:30:00" latest="03/15/2024:05:00:00" | eval MB=round(bytes_sent/1024/1024,1) | timechart span=3m sum(MB) AS "MB sent"</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>File activity by hour of day (normal work is 08 to 17)</title>
+      <chart>
+        <search>
+          <query>index=main source="file_access_logs.csv" | eval hour=strftime(_time,"%H") | stats count by hour</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Separate incident: USB drive activity</title>
+      <table>
+        <search>
+          <query>index=main source="usb_activity_logs.csv" user="dlee" device_type="USB Mass Storage" | stats count min(_time) AS first max(_time) AS last by event device_name | convert ctime(first) ctime(last) | table event device_name count first last</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>What the attacker did after getting in (finance PC, 15 March)</title>
+      <table>
+        <search>
+          <query>index=main source="windows_security_logs.csv" user="rthompson" earliest="03/15/2024:02:37:00" latest="03/15/2024:04:00:00" (event_name="ProcessCreation" OR event_name="UserAccountCreated" OR event_name="UserAddedToLocalGroup" OR event_name="SpecialPrivilegesAssigned" OR event_name="NewServiceInstalled") | sort 0 _time | table _time event_name command_line new_account group service_name service_binary</query>
+          <earliest>0</earliest>
+          <latest></latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="count">12</option>
+      </table>
+    </panel>
+  </row>
+</dashboard>

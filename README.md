@@ -67,6 +67,7 @@ Everything below shows how I found each of these, with the evidence.
 
 **7. Employee names added to the results with a lookup**
 ![Employee lookup](screenshots/10_employee_lookup.png)
+
 ---
 
 ## What the company should do

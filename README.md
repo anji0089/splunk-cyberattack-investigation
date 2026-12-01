@@ -65,6 +65,8 @@ Everything below shows how I found each of these, with the evidence.
 **6. The full dashboard (all findings on one screen)**
 ![Dashboard](screenshots/09_dashboard.png)
 
+**7. Employee names added to the results with a lookup**
+![Employee lookup](screenshots/10_employee_lookup.png)
 ---
 
 ## What the company should do

@@ -129,7 +129,7 @@ Good analysts say what the evidence does **not** show:
 1. **Loaded** all logs into Splunk. The three Linux logs had no year in their timestamps, so I added 2024 first so the timeline would line up with the other sources.
 2. **Started from questions,** not from the answer: who is attacking, which account, what did they do, did anything phone home, what was taken, which other doors were used, what else was going on.
 3. **Built a dashboard** (`dashboards/finance_breach_dashboard.xml`) that puts the key numbers and charts on one screen.
-4. **Cross-checked every finding in a second log source.** For example, the finance PC contacting the attacker showed up in Sysmon, the firewall, the proxy and DNS.
+4. **Cross-checked the key findings in a second log source.** For example, the finance PC contacting the attacker showed up in Sysmon, the firewall, the proxy and DNS.
 5. **Did not use the `category` column** in the dataset, which labels events as normal or malicious. A real SOC would not have that answer key, so the investigation relied on behaviour only.
 
 All searches are in [`queries/investigation_searches.md`](queries/investigation_searches.md).
